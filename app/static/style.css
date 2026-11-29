@@ -2170,3 +2170,64 @@ input[type="file"] { padding: 0.45rem; }
   background: var(--uga-surface);
   font-weight: 700;
 }
+.panel h3 {
+  margin: 1.15rem 0 0.35rem;
+  font-size: 1.05rem;
+}
+.net-status {
+  margin: 0.75rem 0;
+  padding: 0.75rem 0.85rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--uga-surface);
+  line-height: 1.4;
+}
+.net-status.is-on { border-color: #3f6b4a; background: #e8f3ec; }
+.net-status.is-busy { border-color: #8a6a28; background: #f7f0df; }
+.net-status.is-bad { border-color: var(--uga-red); background: #f8e8eb; }
+.net-status.is-off { border-color: var(--line); background: var(--uga-surface); }
+.net-status-title { font-weight: 700; }
+.net-status p { margin: 0.35rem 0 0; font-weight: 600; }
+.wifi-choices {
+  border: 0;
+  margin: 0.75rem 0 0.35rem;
+  padding: 0;
+  min-width: 0;
+}
+.wifi-choices legend {
+  font-weight: 700;
+  padding: 0;
+  margin-bottom: 0.4rem;
+}
+.wifi-list {
+  display: grid;
+  gap: 0.35rem;
+  max-height: 16rem;
+  overflow: auto;
+}
+.wifi-list label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.65rem;
+  align-items: center;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--uga-white);
+  cursor: pointer;
+}
+.wifi-list label.is-selected {
+  border-color: var(--uga-olympic);
+  background: var(--uga-surface);
+}
+.wifi-list input[type="radio"] {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--accent);
+}
+.wifi-ssid { font-weight: 700; overflow-wrap: anywhere; }
+.wifi-meta { color: var(--muted); font-size: 0.85rem; white-space: nowrap; }
+#network .ctrl-bool { margin: 0.35rem 0 0.8rem; }
+#network .form-grid { margin-bottom: 0.75rem; }
+.net-details { margin-top: 1rem; }
+.net-details summary { cursor: pointer; font-weight: 700; }

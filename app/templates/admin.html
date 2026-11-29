@@ -6,6 +6,56 @@
   <p class="hint">For trainers / IT. Attendees usually only need the <a href="{{ url_for('ui.index') }}">Record</a> page.</p>
 </section>
 
+<section class="panel" id="network">
+  <h2>Network</h2>
+  <p>Hostname: <strong id="net-hostname">{{ network.hostname }}</strong></p>
+  <p class="hint">From a laptop on the Ethernet cable, open <code>http://{{ network.hostname }}.local:8080</code>. After this kit joins a Wi-Fi network, use that network’s address.</p>
+  <div id="wifi-status" class="net-status is-off" role="status" aria-live="polite">Checking Wi-Fi…</div>
+
+  <h3>Join a Wi-Fi network</h3>
+  <p class="hint">Choose a network, enter its password, and connect. This Pi has one Wi-Fi radio, so joining a network turns the access point off. Ethernet stays connected.</p>
+  <fieldset class="wifi-choices">
+    <legend>Available networks</legend>
+    <div id="wifi-list" class="wifi-list"></div>
+  </fieldset>
+  <p id="wifi-scan-note" class="hint"></p>
+  <div class="form-grid">
+    <label id="wifi-password-label">Password
+      <input id="wifi-password" type="password" autocomplete="new-password" spellcheck="false">
+    </label>
+  </div>
+  <div class="row-actions">
+    <button class="btn" id="wifi-rescan" type="button">Refresh networks</button>
+    <button class="btn primary" id="wifi-connect" type="button">Connect</button>
+  </div>
+
+  <h3>Wi-Fi access point</h3>
+  <p class="hint">Turn this on when a phone should join the kit directly. On that network the kit is <code>http://10.42.0.1:8080</code>. Turning the access point on disconnects the Pi from other Wi-Fi. The name starts as this kit’s hostname. The password starts as that hostname followed by <code>1234</code>.</p>
+  <p id="ap-live" class="hint"></p>
+  <label class="ctrl-bool">
+    <input id="ap-enabled" type="checkbox">
+    Access point enabled
+  </label>
+  <div class="form-grid">
+    <label>Network name
+      <input id="ap-ssid" value="{{ ap_ssid }}" autocomplete="off" spellcheck="false" maxlength="32">
+    </label>
+    <label>Password
+      <input id="ap-password" value="{{ ap_password }}" autocomplete="off" spellcheck="false">
+    </label>
+  </div>
+  <div class="row-actions">
+    <button class="btn primary" id="ap-save" type="button">Save access point</button>
+  </div>
+  <p id="ap-msg" class="hint" role="status"></p>
+
+  <details class="net-details">
+    <summary>Interface details</summary>
+    <pre class="log">{{ network.ip_addr }}</pre>
+    <pre class="log">{{ network.nm_devices }}</pre>
+  </details>
+</section>
+
 <section class="panel">
   <h2>Web app service</h2>
   <p>Status: <strong class="{% if service_active %}ok{% else %}err{% endif %}">{{ service_raw }}</strong></p>
@@ -73,14 +123,6 @@
 </section>
 
 <section class="panel">
-  <h2>Network</h2>
-  <p>Hostname: <strong>{{ network.hostname }}</strong></p>
-  <p class="hint">From a laptop on the Ethernet cable, open <code>http://{{ network.hostname }}.local:8080</code>. After this kit is on Wi-Fi, use the address shown below.</p>
-  <pre class="log">{{ network.ip_addr }}</pre>
-  <pre class="log">{{ network.nm_devices }}</pre>
-</section>
-
-<section class="panel">
   <h2>VNC</h2>
   <ol class="checklist">
     <li>Connect the laptop to the Pi with the Ethernet cable.</li>
@@ -103,6 +145,15 @@ lsusb | grep -i shutter</pre>
 {% endblock %}
 
 {% block scripts %}
+<script>
+  window.PECAN_WIFI = {
+    statusUrl: {{ url_for('system.api_wifi')|tojson }},
+    scanUrl: {{ url_for('system.api_wifi_scan')|tojson }},
+    connectUrl: {{ url_for('system.api_wifi_connect')|tojson }},
+    apUrl: {{ url_for('system.api_wifi_ap')|tojson }}
+  };
+</script>
+<script src="{{ url_for('static', filename='admin-network.js') }}"></script>
 <script>
   document.querySelectorAll('[data-svc]').forEach(btn => {
     btn.addEventListener('click', async () => {

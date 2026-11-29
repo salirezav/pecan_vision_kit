@@ -6,6 +6,7 @@ from flask import Blueprint, jsonify, request
 
 from update import check_for_update, dismiss_update_status, start_apply_update, version_label
 import runtime as rt
+import wifi as wifi_nm
 
 bp = Blueprint("system", __name__)
 
@@ -30,6 +31,51 @@ def admin_service():
             }
         ), 500
     return jsonify({"ok": True, "output": out or f"{action} requested"})
+
+
+def _wifi_response(result: dict, error_code: int = 400):
+    if result.get("ok"):
+        return jsonify(result)
+    code = 409 if result.get("busy") else error_code
+    return jsonify(result), code
+
+
+@bp.route("/api/wifi", methods=["GET"])
+def api_wifi():
+    return jsonify(wifi_nm.manager.status())
+
+
+@bp.route("/api/wifi/scan", methods=["POST"])
+def api_wifi_scan():
+    result = wifi_nm.manager.scan()
+    if not isinstance(result, dict):
+        return jsonify({"ok": False, "error": "Unexpected scan result.", "networks": []}), 500
+    return _wifi_response(result, 500)
+
+
+@bp.route("/api/wifi/connect", methods=["POST"])
+def api_wifi_connect():
+    data = request.get_json(silent=True) or {}
+    result = wifi_nm.manager.start_connect(
+        str(data.get("ssid") or ""),
+        str(data.get("password") or ""),
+    )
+    return _wifi_response(result)
+
+
+@bp.route("/api/wifi/ap", methods=["POST"])
+def api_wifi_ap():
+    data = request.get_json(silent=True) or {}
+    enabled = data.get("enabled")
+    if not isinstance(enabled, bool):
+        return jsonify({"ok": False, "error": "Choose whether the access point is enabled."}), 400
+    result = wifi_nm.manager.apply_ap(
+        enabled,
+        str(data.get("ssid") or ""),
+        str(data.get("password") or ""),
+    )
+    return _wifi_response(result)
+
 
 @bp.route("/api/status")
 def api_status():

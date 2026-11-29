@@ -7,6 +7,7 @@ from flask import Blueprint, redirect, render_template, request, url_for
 from camera import FPS_CHOICES, RESOLUTIONS
 from review_video import list_review_videos
 from storage import list_videos, list_volumes
+from wifi import default_ap_password, short_hostname
 import runtime as rt
 
 bp = Blueprint("ui", __name__)
@@ -88,12 +89,16 @@ def admin_page():
     journal_code, journal = rt.run_cmd(
         ["journalctl", "-u", rt.SERVICE_NAME, "-n", "40", "--no-pager"]
     )
+    network = rt.network_snapshot()
+    ap_ssid = short_hostname(str(network.get("hostname") or ""))
     return render_template(
         "admin.html",
         kit_id=rt.settings.get("kit_id", "??"),
         status=rt.require_cam().status(),
         disk=rt.disk_info("/mnt/recordings"),
-        network=rt.network_snapshot(),
+        network=network,
+        ap_ssid=ap_ssid,
+        ap_password=default_ap_password(ap_ssid),
         service_active=(svc_out.strip() == "active"),
         service_raw=svc_out,
         journal=journal if journal_code == 0 else journal,
